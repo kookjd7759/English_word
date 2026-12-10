@@ -1,7 +1,8 @@
 const topics = window.wordTopics ?? [];
 const nav = document.querySelector('#topics');
 let currentTopic;
-const sectionSelect = document.querySelector('#section');
+const sectionButtons = document.querySelector('#section-buttons');
+let selectedSection = -1;
 const search = document.querySelector('#search');
 const study = document.querySelector('#study');
 const content = document.querySelector('#content');
@@ -54,11 +55,23 @@ function pronunciationButton(answers, locales, label, flag) {
 
 
 function loadTopic() {
-  const topic = currentTopic;
-  sectionSelect.replaceChildren(new Option('전체 소주제', ''));
-  topic?.sections.forEach((section, index) => {
-    sectionSelect.add(new Option(section.title || '단어', String(index)));
+  selectedSection = -1;
+  const labels = ['전체', ...(currentTopic?.sections.map(section => section.title || '단어') ?? [])];
+  const buttons = labels.map((label, position) => {
+    const button = element('button', label);
+    const index = position - 1;
+    button.type = 'button';
+    button.setAttribute('aria-pressed', String(index === selectedSection));
+    button.addEventListener('click', () => {
+      if (index === selectedSection) return;
+      sectionButtons.children[selectedSection + 1].setAttribute('aria-pressed', 'false');
+      selectedSection = index;
+      button.setAttribute('aria-pressed', 'true');
+      render();
+    });
+    return button;
   });
+  sectionButtons.replaceChildren(...buttons);
   search.value = '';
   render();
 }
@@ -118,7 +131,7 @@ function render() {
   let visibleSections = 0;
 
   topic?.sections.forEach((section, index) => {
-    if (sectionSelect.value !== '' && Number(sectionSelect.value) !== index) return;
+    if (selectedSection !== -1 && selectedSection !== index) return;
     const rows = section.rows.filter(row => row.some(cell => cell.toLocaleLowerCase().includes(query)));
     const showNote = section.note && !hide && (!query || rows.length || section.note.toLocaleLowerCase().includes(query));
     if (!rows.length && !showNote) return;
@@ -209,7 +222,6 @@ function openFile() {
   loadTopic();
 }
 window.addEventListener('hashchange', openFile);
-sectionSelect.addEventListener('change', render);
 search.addEventListener('input', render);
 study.addEventListener('click', () => {
   const hide = study.getAttribute('aria-pressed') !== 'true';
