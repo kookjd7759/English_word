@@ -108,8 +108,10 @@ td span:not([hidden]) { display: block; }
   flex: none;
   width: 2.1rem;
   min-height: 2.1rem;
-  padding: 0;
+  padding: .14rem;
+  border: 1px solid #dce2ea;
   border-radius: 50%;
+  background: #fff;
   line-height: 1;
 }
 .pronounce img {
@@ -121,15 +123,28 @@ td span:not([hidden]) { display: block; }
 }
 .pronounce img[src$="flag-us.svg"] { object-position: 34% center; }
 .pronounce-all {
+  display: inline-flex;
+  justify-content: center;
+  gap: .3rem;
   width: auto;
-  padding-inline: .55rem;
+  padding-inline: .5rem;
   border-radius: 999px;
-  background: #edf4e8;
-  color: var(--accent);
+  color: #284578;
   font-size: .8rem;
   font-weight: 700;
 }
-.pronounce:hover { box-shadow: 0 0 0 2px #dcecdf; }
+.pronounce-all::before {
+  content: "";
+  width: .9rem;
+  height: .9rem;
+  background: currentColor;
+  mask: url("./speaker.svg") center / contain no-repeat;
+}
+.pronounce:hover {
+  border-color: #a4b2c7;
+  background: #fff;
+  box-shadow: 0 0 0 2px #e7edf5;
+}
 @media (max-width: 43rem) {
   .layout { grid-template-columns: minmax(0, 1fr); padding-top: 1rem; gap: 1.25rem; }
   .sidebar { position: static; }
