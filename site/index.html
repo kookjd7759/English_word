@@ -14,8 +14,6 @@
     <aside class="sidebar">
       <h2 class="side-title">단어 파일</h2>
       <nav id="topics" aria-label="단어 파일"></nav>
-      <label for="section">소주제</label>
-      <select id="section"></select>
     </aside>
     <article>
       <header class="topic-header">
@@ -24,8 +22,15 @@
         <button id="practice" type="button">카드로 복습 ↗</button>
       </header>
       <div class="toolbar">
-        <input id="search" type="search" aria-label="단어 검색" placeholder="한국어 또는 영어 검색">
+        <div class="search-field">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="search" type="search" aria-label="단어 검색" placeholder="한국어 또는 영어 검색">
+        </div>
         <button id="study" type="button" aria-pressed="false">영어 가리기</button>
+      </div>
+      <div class="section-filter">
+        <label for="section">소주제</label>
+        <select id="section"></select>
       </div>
       <div id="content"></div>
     </article>
