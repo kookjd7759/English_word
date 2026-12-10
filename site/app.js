@@ -122,9 +122,13 @@ function render() {
           reveal.textContent = answer.hidden ? '정답 보기' : '정답 숨기기';
           reveal.setAttribute('aria-expanded', String(!answer.hidden));
         });
-        right.append(reveal);
+        const controls = element('div');
+        controls.className = 'answer-controls';
+        controls.append(answer, reveal);
+        right.append(controls);
+      } else {
+        right.append(answer);
       }
-      right.append(answer);
     }
     if (rows.length) group.append(table);
     content.append(group);

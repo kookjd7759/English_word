@@ -95,7 +95,10 @@ th { background: #f1f4ed; color: var(--muted); font-size: .875rem; }
 td { border-top: 1px solid var(--line); white-space: pre-line; vertical-align: top; }
 td span:not([hidden]) { display: block; }
 .reveal { color: var(--accent); font-size: .875rem; min-height: 2.25rem; padding: .3rem .65rem; }
-.reveal + span { margin-top: .45rem; }
+.answer-controls { display: flex; align-items: flex-start; }
+.answer-controls [lang="en"] { min-width: 0; }
+.reveal[aria-expanded="true"] { flex: none; margin-inline-start: auto; white-space: nowrap; }
+.answer-controls [lang="en"]:not([hidden]) { margin-inline-end: .5rem; }
 @media (max-width: 43rem) {
   .layout { grid-template-columns: minmax(0, 1fr); padding-top: 1rem; gap: 1.25rem; }
   .sidebar { position: static; }
