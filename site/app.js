@@ -14,6 +14,25 @@ function element(tag, text) {
   return node;
 }
 
+function pronunciationButton(answers) {
+  const button = element('button', '');
+  const icon = element('span', '🔊');
+  icon.setAttribute('aria-hidden', 'true');
+  button.append(icon);
+  button.type = 'button';
+  button.className = 'pronounce';
+  button.setAttribute('aria-label', '영어 발음 듣기');
+  button.title = '영어 발음 듣기';
+  button.addEventListener('click', () => {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(answers.join('. '));
+    utterance.lang = 'en-US';
+    window.speechSynthesis.speak(utterance);
+  });
+  return button;
+}
+
+
 function loadTopic() {
   const topic = currentTopic;
   sectionSelect.replaceChildren(new Option('전체 소주제', ''));
@@ -109,8 +128,14 @@ function render() {
         continue;
       }
       const right = row.insertCell();
-      const answer = element('span', answers.join(' | '));
-      answer.lang = 'en';
+      const answer = element('div', '');
+      answer.className = 'spoken-answer';
+      const answerText = element('span', answers.join(' | '));
+      answerText.lang = 'en';
+      answer.append(answerText);
+      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        answer.append(pronunciationButton(answers));
+      }
       if (hide) {
         const reveal = element('button', '정답 보기');
         reveal.type = 'button';

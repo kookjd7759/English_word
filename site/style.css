@@ -98,7 +98,9 @@ td span:not([hidden]) { display: block; }
 .answer-controls { display: flex; align-items: flex-start; }
 .answer-controls [lang="en"] { min-width: 0; }
 .reveal[aria-expanded="true"] { flex: none; margin-inline-start: auto; white-space: nowrap; }
-.answer-controls [lang="en"]:not([hidden]) { margin-inline-end: .5rem; }
+.spoken-answer:not([hidden]) { display: flex; align-items: flex-start; gap: .35rem; min-width: 0; }
+.answer-controls .spoken-answer:not([hidden]) { margin-inline-end: .5rem; }
+.pronounce { flex: none; min-height: 1.9rem; padding: .1rem .3rem; line-height: 1.3; }
 @media (max-width: 43rem) {
   .layout { grid-template-columns: minmax(0, 1fr); padding-top: 1rem; gap: 1.25rem; }
   .sidebar { position: static; }
