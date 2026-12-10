@@ -91,7 +91,7 @@ section p { padding: 0 1rem 1rem; color: var(--muted); }
 table { border-collapse: collapse; width: 100%; table-layout: fixed; }
 th, td { text-align: left; padding: .65rem 1rem; overflow-wrap: anywhere; }
 th:first-child { width: 38%; }
-th:last-child { width: 6rem; white-space: nowrap; }
+th:last-child { width: 7rem; white-space: nowrap; }
 th:last-child, td:nth-child(3) { text-align: center; }
 th { background: #f1f4ed; color: var(--muted); font-size: .875rem; }
 td { border-top: 1px solid var(--line); white-space: pre-line; vertical-align: top; }
@@ -100,6 +100,8 @@ td span:not([hidden]) { display: block; }
 .answer-controls { display: flex; align-items: flex-start; gap: .5rem; }
 .answer-controls [lang="en"] { min-width: 0; }
 .reveal[aria-expanded="true"] { flex: none; margin-inline-start: auto; white-space: nowrap; }
+.pronounce img { display: block; width: 1.4rem; height: 1rem; object-fit: contain; }
+.pronunciation-buttons { display: flex; justify-content: center; gap: .3rem; }
 .pronounce {
   display: inline-grid;
   place-items: center;
@@ -115,7 +117,7 @@ td span:not([hidden]) { display: block; }
   .sidebar { position: static; }
   td, th { padding-inline: .7rem; }
   th:first-child { width: 32%; }
-  th:last-child { width: 5rem; }
+  th:last-child { width: 6.15rem; }
 }
 
 #topics { display: grid; gap: .3rem; }

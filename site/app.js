@@ -15,15 +15,16 @@ function element(tag, text) {
   return node;
 }
 
-function pronunciationButton(answers) {
+function pronunciationButton(answers, locale, label, flag) {
   const button = element('button', '');
-  const icon = element('span', '🔊');
-  icon.setAttribute('aria-hidden', 'true');
+  const icon = element('img', '');
+  icon.src = flag;
+  icon.alt = '';
   button.append(icon);
   button.type = 'button';
   button.className = 'pronounce';
-  button.setAttribute('aria-label', '영어 발음 듣기');
-  button.title = '영어 발음 듣기';
+  button.setAttribute('aria-label', label);
+  button.title = label;
   button.addEventListener('click', () => {
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
       pronunciationStatus.textContent = '이 브라우저에서는 발음을 재생할 수 없어요. Chrome이나 Edge에서 페이지를 열어 보세요.';
@@ -32,7 +33,9 @@ function pronunciationButton(answers) {
     pronunciationStatus.textContent = '';
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(answers.join('. '));
-    utterance.lang = 'en-US';
+    utterance.lang = locale;
+    const voice = window.speechSynthesis.getVoices().find(voice => voice.lang.toLowerCase() === locale.toLowerCase());
+    if (voice) utterance.voice = voice;
     utterance.addEventListener('error', event => {
       if (event.error === 'canceled' || event.error === 'interrupted') return;
       pronunciationStatus.textContent = '영어 발음을 재생할 수 없어요. 기기의 영어 음성 설정을 확인해 주세요.';
@@ -141,7 +144,13 @@ function render() {
       const answer = element('span', answers.join(' | '));
       answer.lang = 'en';
       const audio = row.insertCell();
-      audio.append(pronunciationButton(answers));
+      const voices = element('div', '');
+      voices.className = 'pronunciation-buttons';
+      voices.append(
+        pronunciationButton(answers, 'en-US', '미국식 영어 발음 듣기', './flag-us.svg'),
+        pronunciationButton(answers, 'en-GB', '영국식 영어 발음 듣기', './flag-gb.svg')
+      );
+      audio.append(voices);
       if (hide) {
         const reveal = element('button', '정답 보기');
         reveal.type = 'button';
