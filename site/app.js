@@ -7,6 +7,7 @@ const study = document.querySelector('#study');
 const content = document.querySelector('#content');
 const title = document.querySelector('#title');
 const count = document.querySelector('#count');
+const pronunciationStatus = document.querySelector('#pronunciation-status');
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -24,9 +25,18 @@ function pronunciationButton(answers) {
   button.setAttribute('aria-label', '영어 발음 듣기');
   button.title = '영어 발음 듣기';
   button.addEventListener('click', () => {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      pronunciationStatus.textContent = '이 브라우저에서는 발음을 재생할 수 없어요. Chrome이나 Edge에서 페이지를 열어 보세요.';
+      return;
+    }
+    pronunciationStatus.textContent = '';
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(answers.join('. '));
     utterance.lang = 'en-US';
+    utterance.addEventListener('error', event => {
+      if (event.error === 'canceled' || event.error === 'interrupted') return;
+      pronunciationStatus.textContent = '영어 발음을 재생할 수 없어요. 기기의 영어 음성 설정을 확인해 주세요.';
+    });
     window.speechSynthesis.speak(utterance);
   });
   return button;
@@ -112,7 +122,7 @@ function render() {
     const table = element('table', '');
     table.setAttribute('aria-labelledby', heading.id);
     const columns = table.createTHead().insertRow();
-    for (const label of ['한국어', '영어']) {
+    for (const label of ['한국어', '영어', '발음 듣기']) {
       const column = element('th', label);
       column.scope = 'col';
       columns.append(column);
@@ -124,18 +134,14 @@ function render() {
       const left = row.insertCell();
       left.textContent = prompt;
       if (!answers.length) {
-        left.colSpan = 2;
+        left.colSpan = 3;
         continue;
       }
       const right = row.insertCell();
-      const answer = element('div', '');
-      answer.className = 'spoken-answer';
-      const answerText = element('span', answers.join(' | '));
-      answerText.lang = 'en';
-      answer.append(answerText);
-      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-        answer.append(pronunciationButton(answers));
-      }
+      const answer = element('span', answers.join(' | '));
+      answer.lang = 'en';
+      const audio = row.insertCell();
+      audio.append(pronunciationButton(answers));
       if (hide) {
         const reveal = element('button', '정답 보기');
         reveal.type = 'button';
