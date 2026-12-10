@@ -9,15 +9,31 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <header class="masthead"><div class="wrap"><h1><span class="mark" aria-hidden="true">Aa</span> 영어 단어장</h1></div></header>
+  <header class="masthead"><div class="wrap"><h1><a class="brand" href="#home"><span class="mark" aria-hidden="true">Aa</span> 영어 단어장</a></h1></div></header>
   <main class="wrap layout">
-    <aside class="sidebar">
-      <h2 class="side-title">단어 파일</h2>
-      <nav id="topics" aria-label="단어 파일"></nav>
-    </aside>
-    <article>
+    <div id="home">
+      <div class="home-intro">
+        <h2 id="home-title" tabindex="-1">어떤 단어를 공부할까요?</h2>
+        <p class="home-totals"><strong id="total-words"></strong> <span>전체 단어</span> <span aria-hidden="true">·</span> <strong id="total-topics"></strong> <span>주제</span></p>
+        <div class="search-field">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="home-search" type="search" aria-label="전체 단어 검색" placeholder="전체 단어에서 한국어 또는 영어 검색">
+        </div>
+      </div>
+      <div id="home-results" class="home-panel" hidden>
+        <h3>검색 결과</h3>
+        <p id="result-count" role="status"></p>
+        <ul id="result-list" class="result-list"></ul>
+      </div>
+      <div class="home-panel">
+        <h3 id="topics-title">주제별 단어장</h3>
+        <nav id="topics" aria-labelledby="topics-title"></nav>
+      </div>
+    </div>
+    <article id="topic" hidden>
+      <a class="home-link" href="#home">← 단어장 홈</a>
       <header class="topic-header">
-        <h2 id="title"></h2>
+        <h2 id="title" tabindex="-1"></h2>
         <span id="count" role="status"></span>
         <button id="practice" type="button">카드로 복습 ↗</button>
       </header>

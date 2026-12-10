@@ -54,7 +54,7 @@ function pronunciationButton(answers, locales, label, flag) {
 }
 
 
-function loadTopic() {
+function loadTopic(query) {
   selectedSection = -1;
   const labels = ['전체', ...(currentTopic?.sections.map(section => section.title || '단어') ?? [])];
   const buttons = labels.map((label, position) => {
@@ -72,7 +72,7 @@ function loadTopic() {
     return button;
   });
   sectionButtons.replaceChildren(...buttons);
-  search.value = '';
+  search.value = query;
   render();
 }
 
@@ -132,7 +132,7 @@ function render() {
 
   topic?.sections.forEach((section, index) => {
     if (selectedSection !== -1 && selectedSection !== index) return;
-    const rows = section.rows.filter(row => row.some(cell => cell.toLocaleLowerCase().includes(query)));
+    const rows = section.rows.filter(row => matchesQuery(row, query));
     const showNote = section.note && !hide && (!query || rows.length || section.note.toLocaleLowerCase().includes(query));
     if (!rows.length && !showNote) return;
     deck.push(...rows.filter(row => row.length > 1));
@@ -206,22 +206,92 @@ function render() {
   if (topic && !visibleSections) content.append(element('p', '표시할 단어가 없어요.'));
 }
 
+const numberFormat = new Intl.NumberFormat('ko-KR');
+const homeSearch = document.querySelector('#home-search');
+const homeResults = document.querySelector('#home-results');
+const resultList = document.querySelector('#result-list');
+const resultCount = document.querySelector('#result-count');
+const topicCards = document.createDocumentFragment();
+const entries = [];
+
+function topicLink(topic, query = '') {
+  const hash = '#' + encodeURIComponent(topic.file);
+  return query ? hash + '?q=' + encodeURIComponent(query) : hash;
+}
+
+function matchesQuery(row, query) {
+  return row.some(cell => cell.toLocaleLowerCase().includes(query));
+}
+
 for (const topic of topics) {
-  const link = element('a', '📖 ' + topic.file.replace(/\.md$/i, ''));
-  link.href = '#' + encodeURIComponent(topic.file);
-  nav.append(link);
+  const topicEntries = topic.sections.flatMap(section => section.rows
+    .filter(row => row.length > 1)
+    .map(row => ({ topic, section, row })));
+  entries.push(...topicEntries);
+
+  const link = element('a', '');
+  link.href = topicLink(topic);
+  link.append(element('strong', topic.title), element('span', numberFormat.format(topicEntries.length) + '개 단어'));
+  const arrow = element('span', '→');
+  arrow.className = 'topic-arrow';
+  arrow.setAttribute('aria-hidden', 'true');
+  link.append(arrow);
+  topicCards.append(link);
+}
+nav.append(topicCards);
+document.querySelector('#total-words').textContent = numberFormat.format(entries.length);
+document.querySelector('#total-topics').textContent = numberFormat.format(topics.length);
+if (!topics.length) nav.append(element('p', '등록된 단어장이 없어요.'));
+
+function searchHome() {
+  const text = homeSearch.value.trim();
+  const query = text.toLocaleLowerCase();
+  homeResults.hidden = !query;
+  resultList.replaceChildren();
+  if (!query) {
+    resultCount.textContent = '';
+    return;
+  }
+
+  const matches = entries.filter(({ row }) => matchesQuery(row, query));
+  resultCount.textContent = matches.length
+    ? numberFormat.format(matches.length) + '개 단어'
+    : '검색 결과가 없어요. 다른 단어를 입력해 보세요.';
+  const results = document.createDocumentFragment();
+  for (const { topic, section, row: [meaning, ...answers] } of matches) {
+    const item = element('li', '');
+    const link = element('a', '');
+    link.href = topicLink(topic, text);
+    const english = element('strong', answers.join(' | '));
+    english.lang = 'en';
+    link.append(english, element('span', meaning), element('small', [topic.title, section.title].filter(Boolean).join(' · ')));
+    item.append(link);
+    results.append(item);
+  }
+  resultList.append(results);
 }
 
 function openFile() {
   if (dialog.open) dialog.close();
-  currentTopic = topics.find(topic => '#' + encodeURIComponent(topic.file) === location.hash) ?? topics[0];
-  for (const link of nav.children) {
-    if (link.hash === '#' + encodeURIComponent(currentTopic.file)) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  }
-  loadTopic();
+  window.speechSynthesis?.cancel();
+  const [file, params = ''] = location.hash.slice(1).split('?');
+  pronunciationStatus.textContent = '';
+  currentTopic = topics.find(topic => encodeURIComponent(topic.file) === file);
+  const home = document.querySelector('#home');
+  const topic = document.querySelector('#topic');
+  home.hidden = Boolean(currentTopic);
+  topic.hidden = !currentTopic;
+  document.title = currentTopic ? currentTopic.title + ' · 영어 단어장' : '영어 단어장';
+  if (currentTopic) loadTopic(new URLSearchParams(params).get('q') ?? '');
 }
-window.addEventListener('hashchange', openFile);
+
+window.addEventListener('hashchange', () => {
+  openFile();
+  window.scrollTo(0, 0);
+  document.querySelector(currentTopic ? '#title' : '#home-title').focus({ preventScroll: true });
+});
+homeSearch.addEventListener('input', searchHome);
+searchHome();
 search.addEventListener('input', render);
 study.addEventListener('click', () => {
   const hide = study.getAttribute('aria-pressed') !== 'true';
