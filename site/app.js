@@ -231,7 +231,8 @@ for (const topic of topics) {
 
   const link = element('a', '');
   link.href = topicLink(topic);
-  link.append(element('strong', topic.title), element('span', numberFormat.format(topicEntries.length) + '개 단어'));
+  const label = topic.file.replace(/\.md$/i, '');
+  link.append(element('strong', label), element('span', numberFormat.format(topicEntries.length) + '개 단어'));
   const arrow = element('span', '→');
   arrow.className = 'topic-arrow';
   arrow.setAttribute('aria-hidden', 'true');
