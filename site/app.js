@@ -15,32 +15,39 @@ function element(tag, text) {
   return node;
 }
 
-function pronunciationButton(answers, locale, label, flag) {
-  const button = element('button', '');
-  const icon = element('img', '');
-  icon.src = flag;
-  icon.alt = '';
-  button.append(icon);
+function pronunciationButton(answers, locales, label, flag) {
+  const button = element('button', flag ? '' : 'All');
   button.type = 'button';
-  button.className = 'pronounce';
+  button.className = flag ? 'pronounce' : 'pronounce pronounce-all';
   button.setAttribute('aria-label', label);
   button.title = label;
+  if (flag) {
+    const icon = element('img', '');
+    icon.src = flag;
+    icon.alt = '';
+    button.append(icon);
+  }
   button.addEventListener('click', () => {
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    const speech = window.speechSynthesis;
+    if (!speech || !window.SpeechSynthesisUtterance) {
       pronunciationStatus.textContent = '이 브라우저에서는 발음을 재생할 수 없어요. Chrome이나 Edge에서 페이지를 열어 보세요.';
       return;
     }
+
     pronunciationStatus.textContent = '';
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(answers.join('. '));
-    utterance.lang = locale;
-    const voice = window.speechSynthesis.getVoices().find(voice => voice.lang.toLowerCase() === locale.toLowerCase());
-    if (voice) utterance.voice = voice;
-    utterance.addEventListener('error', event => {
-      if (event.error === 'canceled' || event.error === 'interrupted') return;
-      pronunciationStatus.textContent = '영어 발음을 재생할 수 없어요. 기기의 영어 음성 설정을 확인해 주세요.';
-    });
-    window.speechSynthesis.speak(utterance);
+    speech.cancel();
+    const voices = speech.getVoices();
+    for (const locale of locales) {
+      const utterance = new SpeechSynthesisUtterance(answers.join('. '));
+      utterance.lang = locale;
+      const voice = voices.find(voice => voice.lang.toLowerCase() === locale.toLowerCase());
+      if (voice) utterance.voice = voice;
+      utterance.addEventListener('error', event => {
+        if (event.error === 'canceled' || event.error === 'interrupted') return;
+        pronunciationStatus.textContent = '영어 발음을 재생할 수 없어요. 기기의 영어 음성 설정을 확인해 주세요.';
+      });
+      speech.speak(utterance);
+    }
   });
   return button;
 }
@@ -128,6 +135,13 @@ function render() {
     for (const label of ['한국어', '영어', '발음 듣기']) {
       const column = element('th', label);
       column.scope = 'col';
+      if (label === '발음 듣기') {
+        const icon = element('img', '');
+        icon.src = './speaker.svg';
+        icon.alt = '';
+        icon.className = 'speaker-icon';
+        column.append(' ', icon);
+      }
       columns.append(column);
     }
     columns.hidden = !rows.some(row => row.length > 1);
@@ -147,8 +161,9 @@ function render() {
       const voices = element('div', '');
       voices.className = 'pronunciation-buttons';
       voices.append(
-        pronunciationButton(answers, 'en-US', '미국식 영어 발음 듣기', './flag-us.svg'),
-        pronunciationButton(answers, 'en-GB', '영국식 영어 발음 듣기', './flag-gb.svg')
+        pronunciationButton(answers, ['en-US', 'en-GB'], '미국식 발음 후 영국식 발음 듣기'),
+        pronunciationButton(answers, ['en-US'], '미국식 영어 발음 듣기', './flag-us.svg'),
+        pronunciationButton(answers, ['en-GB'], '영국식 영어 발음 듣기', './flag-gb.svg')
       );
       audio.append(voices);
       if (hide) {
